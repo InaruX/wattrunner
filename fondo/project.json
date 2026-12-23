@@ -1,0 +1,22 @@
+{
+  "description": "Consumo, temperaturas y programas de este PC en tiempo real. Necesita Wattrunner abierto en segundo plano.",
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "tags": ["Technology"],
+  "title": "Wattrunner",
+  "type": "web",
+  "visibility": "private",
+  "general": {
+    "properties": {
+      "schemecolor": { "order": 0, "text": "ui_browse_properties_scheme_color", "type": "color", "value": "0.027 0.024 0.043" },
+      "vista": { "order": 1, "text": "Vista al arrancar", "type": "combo", "value": "pc",
+        "options": [ { "label": "Medidor del PC", "value": "pc" }, { "label": "Juegos", "value": "juegos" }, { "label": "Cine", "value": "cine" }, { "label": "Casa", "value": "casa" }, { "label": "Servidor", "value": "servidor" }, { "label": "Internet", "value": "red" } ] },
+      "lluvia": { "order": 2, "text": "Lluvia de fondo", "type": "combo", "value": "app",
+        "options": [ { "label": "La de Wattrunner", "value": "app" }, { "label": "Apagada", "value": "0" }, { "label": "Suave", "value": "1" }, { "label": "Normal", "value": "2" }, { "label": "Intensa", "value": "3" } ] },
+      "tamano": { "order": 3, "text": "Tamaño (%)", "type": "slider", "value": 100, "min": 70, "max": 130 },
+      "abajo": { "order": 4, "text": "Hueco para la barra de tareas (px)", "type": "slider", "value": 48, "min": 0, "max": 200 },
+      "izquierda": { "order": 5, "text": "Hueco para los iconos, a la izquierda (px)", "type": "slider", "value": 0, "min": 0, "max": 600 },
+      "arriba": { "order": 6, "text": "Hueco arriba (px)", "type": "slider", "value": 0, "min": 0, "max": 200 }
+    }
+  }
+}

@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>WATTRUNNER</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="booting">
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<header class="top">
+  <h1 class="brand">WATT<b>RUNNER</b></h1>
+  <p class="spec" id="spec">Leyendo el hardware…</p>
+  <ul class="pads" id="gear" aria-label="Batería de los aparatos" hidden></ul>
+  <ul class="pads" id="pads" hidden></ul>
+  <time class="clock" id="clock"></time>
+  <button class="wxbtn" id="wx-btn" type="button" aria-expanded="false" aria-controls="wx"></button>
+  <div class="seg views" id="view" role="group" aria-label="Vista">
+    <button type="button" data-v="pc" aria-pressed="true">PC</button>
+    <button type="button" data-v="juegos" aria-pressed="false">Juegos</button>
+    <button type="button" data-v="cine" aria-pressed="false">Cine</button>
+    <button type="button" data-v="casa" aria-pressed="false">Casa</button>
+    <button type="button" data-v="servidor" aria-pressed="false">Servidor</button>
+    <button type="button" data-v="red" aria-pressed="false">Internet</button>
+  </div>
+  <button class="btn" id="lay-edit" type="button" aria-label="Mover las cajas" title="Mover las cajas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z"/></svg></button>
+  <button class="btn" id="open-settings" type="button">Ajustes</button>
+  <div class="offs">
+    <button class="btn" id="do-reiniciar" type="button" aria-label="Reiniciar el PC"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.300-5.200M19 3.500v4.500h-4.500"/></svg></button>
+    <button class="btn" id="do-apagar" type="button" aria-label="Apagar el PC"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v8M7.200 6.700a7.300 7.300 0 1 0 9.600 0"/></svg></button>
+  </div>
+</header>
+<section class="panel wx" id="wx" role="dialog" aria-labelledby="h-wx" hidden>
+  <div class="head"><h2 id="h-wx">El tiempo</h2><button class="btn mini" id="wx-close" type="button">Cerrar</button></div>
+  <div id="wx-body" hidden>
+    <div class="wxnow"><span id="wx-icon"></span><p class="big"><span id="wx-t">–</span><small>°C</small></p><div><p id="wx-text"></p><p class="note" id="wx-more"></p></div></div>
+    <p class="wxrain" id="wx-rain"></p>
+    <ul class="wxhours" id="wx-hours" aria-label="Próximas horas"></ul>
+    <ul class="wxdays" id="wx-days" aria-label="Próximos días"></ul>
+    <p class="note">El porcentaje es la probabilidad de lluvia. Datos de Open-Meteo.</p>
+  </div>
+  <div id="wx-none"><p id="wx-msg"></p><button class="btn" id="wx-settings" type="button">Abrir ajustes</button></div>
+</section>
+
+<section class="laybar" id="lay-bar" aria-label="Mover las cajas" hidden>
+  <p id="lay-text" role="status"></p><div class="layadd" id="lay-add"></div>
+  <button class="btn" id="lay-reset" type="button">Como viene</button><button class="btn" id="lay-cancel" type="button">Cancelar</button><button class="btn main" id="lay-save" type="button">Guardar</button>
+</section>
+<div class="laydrop" id="lay-drop" hidden><b></b></div>
+<main class="grid" id="pc">
+
+  <div class="left">
+  <section class="panel power" aria-labelledby="h-power">
+    <div class="head"><h2 id="h-power">Consumo <span lang="ja" aria-hidden="true">電力</span></h2><div class="seg mini3" id="eco" role="group" aria-label="Modo de rendimiento"><button type="button" data-m="silencio" aria-pressed="false" title="Menos consumo, calor y ruido">Silencio</button><button type="button" data-m="normal" aria-pressed="true" title="Como lo tienes en Windows">Normal</button><button type="button" data-m="maximo" aria-pressed="false" title="Toda la potencia, aunque gaste más">Máximo</button></div></div>
+    <div class="zone">
+    <p class="hero" id="hero"><span id="wall">–</span><small>W</small></p>
+    <p class="hero-sub" id="hero-sub">del enchufe</p>
+    <p class="note" id="eco-note" role="status" hidden></p>
+    </div>
+    <div class="bat" id="bat" hidden>
+      <div class="row"><span>Batería</span><strong id="bat-pct"></strong></div><div class="meter" id="bat-bar"><i></i></div>
+      <p class="note" id="bat-note"></p><ul id="bat-apps" aria-label="Lo que más gasta" hidden></ul>
+    </div>
+    <div class="split" id="split" role="img"></div>
+    <table class="parts" id="parts">
+      <caption class="sr">Reparto del consumo por componente</caption>
+      <tbody></tbody>
+    </table>
+    <dl class="cost">
+      <div hidden><dt>Luz ahora</dt><dd id="cost-price">–</dd></div>
+      <div><dt>A este ritmo</dt><dd id="cost-now">–</dd></div>
+      <div><dt>Hoy</dt><dd id="cost-today">–</dd></div>
+      <div><dt><button class="linkish" id="cal-open" type="button" title="Ver el gasto de cada día y de cada mes">Últimos 30 días</button></dt><dd id="cost-month">–</dd></div>
+      <div id="psu-box" hidden><dt>Fuente</dt><dd id="psu-now">–</dd></div>
+        <div id="psu-in" hidden><dt>Entrada de la fuente</dt><dd></dd></div>
+    </dl>
+  </section>
+  <section class="panel media" aria-labelledby="h-media">
+    <h2 id="h-media">Sonido <span lang="ja" aria-hidden="true">音楽</span></h2>
+    <div class="song" id="song" hidden>
+      <div class="art" id="song-art"></div>
+      <div class="songtext"><b id="song-title"></b><p class="note" id="song-by"></p>
+        <div class="keys"><button type="button" id="song-prev" aria-label="Anterior"></button><button type="button" id="song-play"></button><button type="button" id="song-next" aria-label="Siguiente"></button></div></div>
+      <div class="songline" id="song-line"><span id="song-pos"></span><input type="range" id="song-seek" min="0" aria-label="Posición"><span id="song-dur"></span></div>
+    </div>
+    <p class="note songnone" id="song-none">Mirando qué suena…</p>
+    <div class="scroll"><ul class="vols" id="vols"></ul><p class="note" id="vols-none">Ningún altavoz conectado.</p></div>
+  </section>
+  </div>
+
+  <section class="panel history" aria-labelledby="h-history">
+    <div class="head">
+      <h2 id="h-history">Historial <span lang="ja" aria-hidden="true">記録</span></h2>
+      <div class="seg" id="metric" role="group" aria-label="Qué mostrar">
+        <button type="button" data-v="w" aria-pressed="false">Vatios</button>
+        <button type="button" data-v="t" aria-pressed="true">Temperatura</button>
+        <button type="button" data-v="u" aria-pressed="false">Uso</button>
+        <button type="button" data-v="l" aria-pressed="false">Luz</button>
+      </div>
+      <div class="seg" id="light-day" role="group" aria-label="Día" hidden>
+        <button type="button" data-v="today" aria-pressed="true">Hoy</button><button type="button" data-v="tomorrow" aria-pressed="false">Mañana</button>
+      </div>
+      <div class="seg" id="range" role="group" aria-label="Periodo">
+        <button type="button" data-v="120" aria-pressed="true">2 min</button>
+        <button type="button" data-v="600" aria-pressed="false">10 min</button>
+        <button type="button" data-v="3600" aria-pressed="false">1 h</button>
+      </div>
+    </div>
+    <ul class="legend" id="legend"></ul>
+    <div class="light" id="light" hidden>
+      <div class="lighthead"><ul class="legend" id="light-legend"></ul><p id="light-best"></p></div>
+      <div class="bars" id="light-bars"></div>
+      <p class="barsempty" id="light-empty" hidden></p>
+    </div>
+    <div class="plot"><canvas id="chart"></canvas></div>
+  </section>
+
+  <section class="panel cpu" aria-labelledby="h-cpu">
+    <h2 id="h-cpu">Procesador <span lang="ja" aria-hidden="true">演算</span> <small class="model" id="cpu-model" hidden></small></h2>
+    <div class="vitals">
+      <p class="big"><span id="cpu-load">–</span><small>%</small></p>
+      <p class="big heat" id="cpu-heat"><span id="cpu-temp">–</span><small>°C</small></p>
+    </div>
+    <div class="meter heatbar" id="cpu-bar"><i></i></div>
+    <dl class="facts">
+      <div><dt>Consumo</dt><dd id="cpu-w">–</dd></div>
+      <div><dt>Velocidad</dt><dd id="cpu-mhz">–</dd></div>
+      <div id="liquid-box" hidden><dt>Líquido</dt><dd id="liquid">–</dd></div>
+    </dl>
+    <div class="fanset" id="cpu-fans"></div>
+    <div class="locked" id="locked" hidden>
+      <p>Con permisos de administrador salen también los FPS, lo que gasta la red cada programa y lo que mide Armoury Crate.</p>
+      <button class="btn mini" id="elevate" type="button">Desbloquear sensores</button>
+    </div>
+    <div class="locked" id="cpu-none" hidden>
+      <p>Windows no da la temperatura del procesador ni los ventiladores de la placa. Salen aquí con Armoury Crate, iCUE, L-Connect, HWiNFO o AIDA64 abiertos.</p>
+      <button class="btn mini" type="button">Ver cómo</button>
+    </div>
+    <div class="cores" id="cores" role="img" aria-label="Uso de cada núcleo"></div>
+  </section>
+
+  <section class="panel gpu" aria-labelledby="h-gpu">
+    <h2 id="h-gpu">Gráfica <span lang="ja" aria-hidden="true">描画</span> <small class="model" id="gpu-model" hidden></small></h2>
+    <div class="gcards" id="gpu-cards" hidden></div>
+    <div class="gone" id="gpu-one">
+    <div class="vitals">
+      <p class="big"><span id="gpu-load">–</span><small>%</small></p>
+      <div class="fpsbox" id="fps-box" title="Fotogramas por segundo del juego. El mínimo es el del 1 % de fotogramas más lentos de los últimos 10 segundos." hidden><p class="big" id="fps">–</p><p class="note" id="fps-low"></p></div>
+      <p class="big heat" id="gpu-heat"><span id="gpu-temp">–</span><small>°C</small></p>
+    </div>
+    <div class="meter heatbar" id="gpu-bar"><i></i></div>
+    <dl class="facts">
+      <div><dt>Consumo</dt><dd id="gpu-w">–</dd></div>
+      <div><dt>Velocidad</dt><dd id="gpu-mhz">–</dd></div>
+    </dl>
+    <div class="fanset" id="gpu-fans"></div>
+    <div class="vram">
+      <div class="row"><span>Memoria de vídeo</span><strong id="vram">–</strong></div>
+      <div class="meter gpu-c" id="vram-meter"><i></i></div>
+      <p class="note" id="fps-why" hidden></p>
+    </div>
+    </div>
+  </section>
+
+  <section class="panel store" aria-labelledby="h-store">
+    <div class="head">
+      <h2 id="h-store">Memoria, discos y red <span lang="ja" aria-hidden="true">記憶</span></h2>
+      <dl class="flow">
+        <div id="board-box"><dt>Placa</dt><dd id="board-temp">–</dd></div>
+        <div><dt>Bajada</dt><dd id="net-down">–</dd></div>
+        <div><dt>Subida</dt><dd id="net-up">–</dd></div>
+      </dl>
+    </div>
+    <div class="list" id="store"></div>
+  </section>
+
+  <div class="side">
+  <section class="panel apps" aria-labelledby="h-apps">
+    <div class="head">
+      <h2 id="h-apps" tabindex="0">Programas <span lang="ja" aria-hidden="true">起動中</span></h2>
+      <button class="btn mini find" id="find" type="button" aria-expanded="false" aria-controls="search" aria-label="Buscar programa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500 21 21"/></svg></button>
+      <div class="seg" id="scope" role="group" aria-label="Qué programas mostrar">
+        <button type="button" data-v="open" aria-pressed="true">Abiertos</button>
+        <button type="button" data-v="all" aria-pressed="false">Todos</button>
+      </div>
+    </div>
+    <label class="sr" for="search">Buscar programa</label>
+    <input class="search" id="search" type="search" placeholder="Buscar programa" autocomplete="off" spellcheck="false" hidden>
+    <div class="scroll" id="apps-scroll" tabindex="0" aria-label="Lista de programas">
+      <table class="apptable">
+        <thead><tr id="cols">
+          <th data-k="name"><button type="button">Programa</button></th>
+          <th data-k="w" aria-sort="descending"><button type="button">Vatios</button></th>
+          <th data-k="cpu"><button type="button">CPU</button></th>
+          <th data-k="gpu"><button type="button">GPU</button></th>
+          <th data-k="ram"><button type="button">RAM</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+  </section>
+  <section class="panel wa" aria-label="Chats">
+    <div class="head">
+      <div class="seg chattabs" id="chat-tabs" role="group" aria-label="Qué chats ver">
+        <button type="button" data-v="wa" aria-pressed="false">WhatsApp<b hidden></b></button>
+        <button type="button" data-v="tg" aria-pressed="false">Telegram<b hidden></b></button>
+        <button type="button" data-v="cl" aria-pressed="false">Claude<b hidden></b></button>
+      </div>
+      <button class="btn mini" id="chat-hide" type="button" hidden>Tapar</button>
+      <button class="btn mini" id="chat-big" type="button">Ampliar</button>
+    </div>
+    <div class="wahole" id="chat-hole"><p id="chat-text" role="status"></p><button class="btn" id="chat-go" type="button"></button></div>
+  </section>
+  </div>
+</main>
+
+<main class="home" id="casa" hidden>
+  <section class="panel plan" aria-labelledby="h-plan">
+    <div class="head">
+      <h2 id="h-plan">Casa <span lang="ja" aria-hidden="true">住居</span></h2><strong class="roomtemp" id="room-temp"></strong>
+      <button class="btn mini" id="lights-move" type="button" aria-pressed="false" hidden>Colocar luces</button>
+      <button class="btn" id="lights-off" type="button">Apagar luces</button>
+    </div>
+    <div class="planbox"><div class="planimg" id="plan"></div></div>
+    <div class="homemsg" id="home-msg" role="status"><p id="home-text">Conectando con Home Assistant…</p><button class="btn" id="home-settings" type="button" hidden>Abrir ajustes</button></div>
+  </section>
+  <div class="cams" id="cams"></div>
+</main>
+
+<main class="srv" id="servidor" hidden>
+  <section class="panel node" aria-labelledby="h-node">
+    <h2 id="h-node">Servidor <span lang="ja" aria-hidden="true">母艦</span></h2>
+    <p class="big"><span id="srv-cpu">–</span><small>% CPU</small></p>
+    <div class="list" id="srv-meters"></div>
+    <dl class="cost" id="srv-facts"></dl>
+    <button class="btn" id="srv-web" type="button">Abrir Proxmox</button>
+  </section>
+  <section class="panel sdisks" aria-labelledby="h-sdisks">
+    <h2 id="h-sdisks">Discos <span lang="ja" aria-hidden="true">記憶</span></h2>
+    <div class="list" id="srv-disks"></div>
+  </section>
+  <section class="panel guests" aria-labelledby="h-guests">
+    <div class="head"><h2 id="h-guests">Servicios <span lang="ja" aria-hidden="true">稼働中</span></h2><p class="note" id="srv-count"></p></div>
+    <div class="tiles" id="srv-tiles"></div>
+    <div class="homemsg" id="srv-msg" role="status"><p id="srv-text">Conectando con el servidor…</p><button class="btn" id="srv-settings" type="button" hidden>Abrir ajustes</button></div>
+  </section>
+</main>
+
+<main class="net" id="red" hidden>
+  <section class="panel link" aria-labelledby="h-link">
+    <h2 id="h-link">Conexión <span lang="ja" aria-hidden="true">回線</span></h2>
+    <p class="big"><span id="net-ms">–</span><small>ms</small></p>
+    <p class="netstate" id="net-status" role="status">Midiendo…</p>
+    <dl class="cost" id="net-facts"></dl>
+  </section>
+  <section class="panel dns" aria-labelledby="h-dns">
+    <h2 id="h-dns">Anuncios bloqueados <span lang="ja" aria-hidden="true">遮断</span></h2>
+    <div id="dns-body" hidden>
+      <p class="big"><span id="dns-n">–</span></p>
+      <p class="note" id="dns-sub"></p>
+      <div class="meter" id="dns-meter"><i></i></div>
+      <dl class="cost" id="dns-facts"></dl>
+      <h3>Lo más bloqueado</h3>
+      <dl class="cost" id="dns-top"></dl>
+    </div>
+    <div class="dnsmsg" id="dns-msg"><p id="dns-text">Conectando con AdGuard…</p><button class="btn" id="dns-settings" type="button" hidden>Abrir ajustes</button></div>
+  </section>
+  <section class="panel tester" aria-labelledby="h-test">
+    <div class="head"><h2 id="h-test">Prueba de velocidad <span lang="ja" aria-hidden="true">測定</span></h2><button class="btn" id="test-go" type="button">Medir</button></div>
+    <div class="testtop">
+      <div class="duo">
+        <p class="big down"><span id="test-d">–</span><small>Mb/s de bajada</small></p>
+        <p class="big up"><span id="test-u">–</span><small>Mb/s de subida</small></p>
+      </div>
+      <dl class="cost" id="test-facts" hidden></dl>
+    </div>
+    <p class="testnote" id="test-note" role="status"></p>
+    <div class="bars" id="test-bars" role="img" hidden></div>
+    <p class="testempty" id="test-empty" hidden>Aquí verás una barra por cada prueba, para saber si tu conexión va a peor.</p>
+  </section>
+  <section class="panel speed" aria-labelledby="h-speed">
+    <h2 id="h-speed">Velocidad del PC <span lang="ja" aria-hidden="true">通信</span></h2>
+    <div class="duo">
+      <p class="big down"><span id="net-d">–</span><small>Mb/s de bajada</small></p>
+      <p class="big up"><span id="net-u">–</span><small>Mb/s de subida</small></p>
+    </div>
+    <div class="plot"><canvas id="net-speed"></canvas></div>
+  </section>
+  <section class="panel pinging" aria-labelledby="h-ping">
+    <div class="head"><h2 id="h-ping">Respuesta <span lang="ja" aria-hidden="true">応答</span></h2>
+      <ul class="legend"><li><i class="far"></i>Internet</li><li><i class="near"></i>Router</li></ul></div>
+    <div class="plot"><canvas id="net-ping"></canvas></div>
+  </section>
+  <section class="panel users" aria-labelledby="h-users">
+    <div class="head">
+      <h2 id="h-users">Quién usa la red <span lang="ja" aria-hidden="true">使用中</span></h2>
+      <div class="seg" id="net-scope" role="group" aria-label="Qué red mostrar">
+        <button type="button" data-v="0" aria-pressed="true">Internet</button>
+        <button type="button" data-v="2" aria-pressed="false">Casa</button>
+      </div>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="Programas que usan la red">
+      <table class="apptable nettable">
+        <thead><tr><th>Programa</th><th>Bajada</th><th>Subida</th><th>Total</th></tr></thead>
+        <tbody id="net-rows"></tbody>
+      </table>
+      <p class="empty" id="net-empty">Midiendo…</p>
+    </div>
+    <p class="note">El total cuenta desde que se abrió esta vista. No se mira qué webs visitas.</p>
+  </section>
+</main>
+
+<main class="cine" id="cine" hidden>
+  <section class="panel cyt" id="yt" aria-labelledby="h-yt" hidden>
+    <div class="head">
+      <h2 id="h-yt">YouTube <span lang="ja" aria-hidden="true">動画</span></h2>
+      <p class="note">Si cambias de pestaña, el vídeo sigue sonando.</p>
+      <button class="btn mini" id="yt-close" type="button">Cerrar YouTube</button>
+    </div>
+    <div class="wahole" id="yt-hole"><p id="yt-text" role="status"></p></div>
+  </section>
+  <section class="panel cnew" id="cnew" aria-labelledby="h-cnew">
+    <div class="head">
+      <h2 id="h-cnew">Últimas añadidas <span lang="ja" aria-hidden="true">新着</span></h2><p class="note" id="cine-count"></p>
+      <div class="seg" id="cine-kind" role="group" aria-label="Qué mostrar">
+        <button type="button" data-v="all" aria-pressed="true">Todo</button><button type="button" data-v="movie" aria-pressed="false">Películas</button><button type="button" data-v="series" aria-pressed="false">Series</button>
+      </div>
+      <button class="btn mini" id="yt-open" type="button">YouTube</button>
+      <button class="btn mini" id="cine-web" type="button">Abrir Jellyfin</button>
+    </div>
+    <div class="scroll"><div class="posters" id="cine-list"></div><p class="empty" id="cine-empty" hidden>No hay nada de este tipo en Jellyfin.</p></div>
+    <div class="homemsg" id="cine-msg" role="status"><p id="cine-text">Conectando con Jellyfin…</p><p class="qcode" id="cine-code" hidden></p><button class="btn main" id="cine-act" type="button" hidden></button></div>
+  </section>
+  <section class="panel ccard" aria-labelledby="h-card">
+    <h2 id="h-card">Ficha <span lang="ja" aria-hidden="true">作品</span></h2>
+    <div class="cardbox" id="cine-card" hidden>
+      <div class="cardtop"><div class="pimg" id="card-img"></div>
+        <div class="cardtext"><b id="card-name"></b><p class="note" id="card-line"></p><p class="note" id="card-genres"></p><dl class="cost" id="card-facts"></dl></div></div>
+      <p class="about" id="card-about"></p>
+    </div>
+    <p class="empty" id="card-none">Aquí saldrá la sinopsis de cada título.</p>
+  </section>
+  <section class="panel cgoing" aria-labelledby="h-going">
+    <h2 id="h-going">Seguir viendo <span lang="ja" aria-hidden="true">続き</span></h2>
+    <div class="scroll"><div id="going-list"></div><p class="empty" id="going-empty"></p></div>
+  </section>
+</main>
+
+<main class="diary" id="juegos" hidden>
+  <section class="panel now" aria-labelledby="now-title">
+    <div class="head"><h2><b id="now-title">Última partida</b> <span lang="ja" aria-hidden="true">遊戯</span></h2><button class="btn mini" id="card-open" type="button" hidden>Ficha</button><button class="btn mini" id="guide-open" type="button" hidden>Guía</button></div>
+    <div class="nowbox" id="game-now" hidden>
+      <div class="thumb large"></div>
+      <div class="nowtext"><b id="now-name"></b><p class="nowtime" id="now-time"></p><p class="note" id="now-when"></p></div>
+    </div>
+    <dl class="cost" id="now-facts" hidden></dl>
+    <p class="empty" id="now-none">Aún no hay ninguna partida.</p>
+  </section>
+  <section class="panel gsum" aria-labelledby="h-gsum">
+    <h2 id="h-gsum">Resumen <span lang="ja" aria-hidden="true">合計</span></h2>
+    <p class="big"><span id="sum-h">–</span><small>horas</small></p>
+    <p class="note" id="sum-sub"></p>
+    <dl class="cost" id="sum-facts"></dl>
+    <p class="note foot">El gasto es el del PC entero mientras juegas, con el margen de siempre.</p>
+  </section>
+  <section class="panel guide" id="guide" aria-labelledby="guide-name" hidden>
+    <div class="head">
+      <h2 id="guide-name">Guía</h2>
+      <button class="btn mini" id="guide-back" type="button">Atrás</button>
+      <button class="btn mini" id="guide-home" type="button">Inicio</button>
+      <button class="btn mini" id="guide-find" type="button">Buscar otra</button>
+      <button class="btn mini" id="guide-close" type="button">Cerrar guía</button>
+    </div>
+    <div class="wahole" id="guide-hole"><p id="guide-text" role="status"></p></div>
+  </section>
+  <section class="panel gbars" aria-labelledby="h-bars">
+    <div class="head">
+      <h2 id="h-bars"><b id="h-bars-t">Horas por día</b> <span lang="ja" aria-hidden="true">時間</span></h2>
+      <button class="btn mini chip" id="game-chip" type="button" hidden aria-label="Quitar el filtro y ver todos los juegos"><span></span> ✕</button>
+      <button class="btn mini" id="guide-this" type="button" hidden>Guía</button>
+      <div class="seg" id="game-chart" role="group" aria-label="Qué ver de este juego" hidden>
+        <button type="button" data-v="hours" aria-pressed="true">Horas</button><button type="button" data-v="fps" aria-pressed="false">FPS</button><button type="button" data-v="temp" aria-pressed="false">Grados</button>
+      </div>
+      <div class="seg" id="game-span" role="group" aria-label="Periodo">
+        <button type="button" data-v="7" aria-pressed="true">7 días</button><button type="button" data-v="30" aria-pressed="false">30 días</button><button type="button" data-v="all" aria-pressed="false">Todo</button>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="barsempty" id="bars-empty" hidden></p>
+  </section>
+  <section class="panel gplays" aria-labelledby="h-plays">
+    <h2 id="h-plays">Partidas <span lang="ja" aria-hidden="true">記録</span></h2>
+    <div class="scroll" tabindex="0" aria-label="Lista de partidas">
+      <table class="apptable plays" id="game-table">
+        <thead><tr><th>Juego</th><th>Cuándo</th><th>Duración</th><th>Gasto</th><th>FPS</th><th>CPU máx.</th><th>Gráfica máx.</th></tr></thead>
+        <tbody id="game-rows"></tbody>
+      </table>
+      <p class="empty" id="rows-empty">Aquí saldrá cada partida con su duración, su gasto y sus temperaturas. Las de menos de 2 minutos no cuentan.</p>
+    </div>
+  </section>
+  <div class="gside">
+  <section class="panel grank" aria-labelledby="h-rank">
+    <div class="head"><h2 id="h-rank">Tus juegos <span lang="ja" aria-hidden="true">順位</span></h2>
+      <div class="seg" id="game-sort" role="group" aria-label="Ordenar por">
+        <button type="button" data-v="secs">Tiempo</button><button type="button" data-v="eur">Gasto</button><button type="button" data-v="steam">Steam</button>
+      </div></div>
+    <div class="scroll"><div id="game-list"></div><p class="empty" id="list-empty">No hay partidas en este periodo.</p></div>
+    <p class="note foot" id="list-note"></p>
+  </section>
+  <section class="panel launch" aria-labelledby="h-launch">
+    <div class="head">
+      <h2 id="h-launch">Lanzador <span lang="ja" aria-hidden="true">起動</span></h2>
+      <p class="say" id="launch-say" role="status"></p>
+      <button class="btn mini" id="launch-edit" type="button">Elegir</button>
+    </div>
+    <div class="scroll"><div class="games" id="launch"></div>
+      <p class="empty" id="launch-empty">Buscando juegos…</p></div>
+  </section>
+  </div>
+</main>
+
+<dialog class="panel settings menus" id="settings" aria-labelledby="h-set">
+  <form method="dialog" id="form">
+    <h2 id="h-set">Ajustes <span lang="ja" aria-hidden="true">設定</span></h2>
+    <div class="setbody">
+      <div class="setmenu" id="set-menu" role="tablist" aria-orientation="vertical" aria-label="Temas de los ajustes">
+        <h3 role="presentation">Wattrunner</h3>
+        <button type="button" role="tab" id="tab-modulos" data-p="modulos" aria-controls="set-modulos" aria-selected="false">Módulos</button>
+        <button type="button" role="tab" id="tab-arranque" data-p="arranque" aria-controls="set-arranque" aria-selected="false">Arranque</button>
+        <button type="button" role="tab" id="tab-fondo" data-p="fondo" aria-controls="set-fondo" aria-selected="false">Fondo de pantalla</button>
+        <button type="button" role="tab" id="tab-acerca" data-p="acerca" aria-controls="set-acerca" aria-selected="false">Acerca de</button>
+        <h3 role="presentation">Este PC</h3>
+        <button type="button" role="tab" id="tab-consumo" data-p="consumo" aria-controls="set-consumo" aria-selected="false">Consumo</button>
+        <button type="button" role="tab" id="tab-luz" data-p="luz" aria-controls="set-luz" aria-selected="false">Tarifa de la luz</button>
+        <button type="button" role="tab" id="tab-sensores" data-p="sensores" aria-controls="set-sensores" aria-selected="false">Sensores</button>
+        <button type="button" role="tab" id="tab-ahorro" data-p="ahorro" aria-controls="set-ahorro" aria-selected="false">Modos</button>
+        <button type="button" role="tab" id="tab-ventiladores" data-p="ventiladores" aria-controls="set-ventiladores" aria-selected="false">Ventiladores</button>
+        <h3 role="presentation">Pantalla</h3>
+        <button type="button" role="tab" id="tab-aspecto" data-p="aspecto" aria-controls="set-aspecto" aria-selected="false">Aspecto</button>
+        <button type="button" role="tab" id="tab-tiempo" data-p="tiempo" aria-controls="set-tiempo" aria-selected="false">El tiempo</button>
+        <button type="button" role="tab" id="tab-chats" data-p="chats" aria-controls="set-chats" aria-selected="false">Chats</button>
+        <h3 role="presentation">Pestañas</h3>
+        <button type="button" role="tab" id="tab-juegos" data-p="juegos" aria-controls="set-juegos" aria-selected="false">Juegos</button>
+        <button type="button" role="tab" id="tab-cine" data-p="cine" aria-controls="set-cine" aria-selected="false">Cine</button>
+        <button type="button" role="tab" id="tab-casa" data-p="casa" aria-controls="set-casa" aria-selected="false">Casa</button>
+        <button type="button" role="tab" id="tab-servidor" data-p="servidor" aria-controls="set-servidor" aria-selected="false">Servidor</button>
+        <button type="button" role="tab" id="tab-internet" data-p="internet" aria-controls="set-internet" aria-selected="false">Internet</button>
+      </div>
+      <div class="fields setpages" id="set-pages">
+        <section class="setpage" id="set-modulos" role="tabpanel" aria-labelledby="tab-modulos" hidden>
+          <h3>Módulos</h3>
+          <p class="setabout">Qué partes de Wattrunner quieres usar. Lo que quites no se ve ni se conecta a nada. Cine, Casa y Servidor salen solas cuando las conectas.</p>
+          <fieldset class="picks"><legend>Pestañas</legend>
+            <label class="check"><input data-tab="juegos" type="checkbox"> Juegos: diario de partidas, FPS y lanzador</label>
+            <label class="check"><input data-tab="red" type="checkbox"> Internet: conexión, prueba de velocidad y quién usa la red</label>
+            <label class="check"><input data-tab="cine" type="checkbox"> Cine: lo último de tu Jellyfin y YouTube</label>
+            <p class="hint need" data-need="cine" hidden>No sale todavía: conecta Jellyfin o activa YouTube. <button class="btn mini" type="button" data-go="cine">Conectar Jellyfin</button></p>
+            <label class="check"><input data-tab="casa" type="checkbox"> Casa: luces, plano y cámaras de Home Assistant</label>
+            <p class="hint need" data-need="casa" hidden>No sale todavía: falta conectar Home Assistant. <button class="btn mini" type="button" data-go="casa">Configurar Casa</button></p>
+            <label class="check"><input data-tab="servidor" type="checkbox"> Servidor: tu Proxmox, a través de Pulse</label>
+            <p class="hint need" data-need="servidor" hidden>No sale todavía: falta conectar Pulse. <button class="btn mini" type="button" data-go="servidor">Configurar Servidor</button></p>
+          </fieldset>
+          <fieldset class="picks"><legend>Chats y webs</legend>
+            <label class="check"><input data-chat="wa" type="checkbox"> WhatsApp</label>
+            <label class="check"><input data-chat="tg" type="checkbox"> Telegram</label>
+            <label class="check"><input data-chat="cl" type="checkbox"> Claude</label>
+            <label class="check"><input data-chat="yt" type="checkbox"> YouTube, en la pestaña Cine</label>
+            <label class="check"><input name="guide" type="checkbox"> Guías, en la pestaña Juegos</label>
+          </fieldset>
+          <fieldset class="picks"><legend>Detalles</legend>
+            <label class="check"><input name="media" type="checkbox"> Panel de música y volumen</label>
+            <label class="check"><input name="alerts" type="checkbox"> Puntos de aviso en las pestañas</label>
+            <label class="check"><input name="powerButtons" type="checkbox"> Botones de apagar y reiniciar</label>
+          </fieldset>
+        </section>
+        <section class="setpage" id="set-fondo" role="tabpanel" aria-labelledby="tab-fondo" hidden>
+          <h3>Fondo de pantalla</h3>
+          <p class="setabout">Wattrunner también puede ser un fondo de Wallpaper Engine.</p>
+          <p>Copia el fondo a tus proyectos de Wallpaper Engine. Después lo eliges allí, en Instalados. Repítelo cada vez que actualices Wattrunner.</p>
+          <div><button class="btn" id="wall-go" type="button">Instalar el fondo</button> <span class="hint" id="wall-note" role="status"></span></div>
+          <p class="hint">El fondo lleva una clave que solo sirve en este PC. No lo publiques en el Workshop.</p>
+          <label>Poner el fondo en reposo
+          <select name="restMin"><option value="-1">Nunca</option><option value="2">Tras 2 minutos</option><option value="5">Tras 5 minutos</option><option value="10">Tras 10 minutos</option><option value="15">Tras 15 minutos</option><option value="30">Tras 30 minutos</option></select>
+          <span class="hint">Sin ratón, teclado ni mando, los paneles dejan paso a la hora, el tiempo y lo que suena. Al mover el ratón vuelve todo.</span></label>
+          <label>Puerto para el fondo<input name="port" type="number" min="1024" max="65535" step="1" required>
+          <span class="hint">Cámbialo solo si otro programa usa el mismo. Después reinicia Wattrunner e instala el fondo otra vez.</span></label>
+        </section>
+        <section class="setpage" id="set-acerca" role="tabpanel" aria-labelledby="tab-acerca" hidden>
+          <h3>Acerca de</h3>
+          <p class="setabout">Qué versión tienes y dónde se guardan tus datos.</p>
+          <dl class="cost" id="about-facts"></dl>
+          <div><button class="btn" id="open-data" type="button">Abrir la carpeta de datos</button> <button class="btn" id="start-again" type="button">Repetir la bienvenida</button></div>
+          <p class="hint">Los ajustes, el diario y el consumo se guardan solo en este PC. Las claves se guardan cifradas con tu usuario de Windows.</p>
+          <p class="hint">Todo su código es propio. En CREDITOS.md, junto al programa, están los servicios y proyectos en los que se apoya. El tiempo es de Open-Meteo.com (CC BY 4.0).</p>
+        </section>
+        <section class="setpage" id="set-consumo" role="tabpanel" aria-labelledby="tab-consumo" hidden>
+          <h3>Consumo</h3>
+          <p class="setabout">Con esto se calculan los vatios que salen del enchufe.</p>
+          <label>Potencia de la fuente (W)<input name="psuWatts" type="number" min="30" max="2500" step="1" required></label>
+          <label>Certificación de la fuente
+          <select name="psuTier">
+            <option value="white">80 Plus</option><option value="bronze">80 Plus Bronze</option><option value="silver">80 Plus Silver</option>
+            <option value="gold">80 Plus Gold</option><option value="platinum">80 Plus Platinum</option><option value="titanium">80 Plus Titanium</option>
+          </select></label>
+          <label>Placa base y USB (W)<input name="boardWatts" type="number" min="0" max="150" step="0.5" required>
+          <span class="hint">No hay sensor para esto. Lo normal es de 15 a 30 W, o de 5 a 10 en un portátil.</span></label>
+          <label>Máximo del procesador (W)<input name="cpuMax" type="number" min="10" max="600" step="1" required>
+          <span class="hint">Solo se usa si tu procesador no dice lo que gasta. Lo pone en su ficha.</span></label>
+          <label class="check"><input name="includeMonitors" type="checkbox"> Sumar los monitores al total</label>
+          <label>Vatios de los monitores<input name="monitorWatts" type="number" min="0" max="1000" step="1">
+          <span class="hint" id="mon-hint"></span></label>
+        </section>
+        <section class="setpage" id="set-luz" role="tabpanel" aria-labelledby="tab-luz" hidden>
+          <h3>Tarifa de la luz</h3>
+          <p class="setabout">Con esto se calcula lo que cuesta el PC. El fijo mensual no se cuenta: lo pagas igual con el PC apagado.</p>
+          <label>Tipo de tarifa
+          <select name="priceMode"><option value="fijo">Un solo precio</option><option value="tramos">Por tramos horarios</option><option value="mercado">Por horas, según el mercado europeo</option><option value="pvpc">Regulada de España (PVPC), por horas</option></select></label>
+          <label id="money-row" data-mode="fijo tramos mercado">Moneda<input name="currency" type="text" maxlength="4" autocomplete="off" spellcheck="false" required></label>
+          <fieldset class="rowset" id="ed-periods" data-mode="tramos"><legend>Tramos</legend><p class="hint">Si dos coinciden, vale el que esté más arriba. Uno que pasa de medianoche cuenta como del día en que empieza.</p><div class="rowlist"></div><button class="btn mini" type="button" data-add="periods">Añadir tramo</button></fieldset>
+          <label><span id="price-name">Precio por kWh</span><input name="price" type="number" min="0" max="1000" step="any" required>
+          <span class="hint" id="price-hint"></span></label>
+          <label data-mode="tramos">Festivos<input name="holidays" type="text" autocomplete="off" spellcheck="false" maxlength="900" placeholder="01-01, 12-25">
+          <span class="hint">Opcional. Cuentan como domingo. Primero el mes y luego el día, separados por comas. Con el año delante, 2027-03-26, solo valen para ese.</span></label>
+          <label data-mode="mercado">Zona<select name="zone"></select>
+          <span class="hint">Precios de Energy-Charts.info, para uso personal. Los de mañana salen a primera hora de la tarde.</span></label>
+          <label data-mode="mercado">Lo que se suma a cada kWh<input name="extra" type="number" min="-1000" max="1000" step="any" required>
+          <span class="hint">Peajes y margen de tu compañía, sin impuestos. Están en tu factura.</span></label>
+          <label data-mode="mercado">Un euro equivale a<input name="fx" type="number" min="0.0001" max="100000" step="any" required>
+          <span class="hint">El mercado va en euros. Si pagas en euros, déjalo en 1.</span></label>
+          <label data-mode="fijo tramos mercado">Impuestos que hay que sumar (%)<input name="tax" type="number" min="0" max="200" step="any" required>
+          <span class="hint" id="tax-hint"></span></label>
+          <label data-mode="pvpc">IVA de la luz (%)<input name="vat" type="number" min="0" max="30" step="0.5" required>
+          <span class="hint">Se suma al precio por horas, con el impuesto de la electricidad.</span></label>
+        </section>
+        <section class="setpage" id="set-sensores" role="tabpanel" aria-labelledby="tab-sensores" hidden>
+          <h3>Sensores</h3>
+          <p class="setabout">Cada placa llama a sus sensores como quiere. Si algo no cuadra, elígelo aquí.</p>
+          <p class="hint">Windows no da la temperatura del procesador ni los ventiladores de la placa. Wattrunner los pide a Armoury Crate, iCUE, L-Connect, HWiNFO o AIDA64, si tienes alguno. No instala ningún controlador.</p>
+          <label>Gráfica principal<select name="gpu"></select><span class="hint">La del historial, los juegos y los datos que van a Home Assistant.</span></label>
+          <label id="gpu-show">Gráficas que se ven<select name="gpuShow"><option value="auto">Las que se usan</option><option value="todas">Todas</option><option value="una">Solo la principal</option></select>
+          <span class="hint">La que va dentro del procesador solo se usa si tiene una pantalla conectada.</span></label>
+          <label>Temperatura de la placa<select name="boardSensor"></select></label>
+          <label>Bomba de refrigeración líquida<select name="pumpFan"></select></label>
+          <div id="fan-names"></div>
+          <div id="fan-reset" hidden><button type="button" class="btn mini">Quitar mis nombres</button><span class="hint">Vuelven los que les da su programa, o su número.</span></div>
+          <label>Concentradores, refrigeraciones y fuentes con USB<select name="hubs"><option value="auto">Leer sin molestar a su programa</option><option value="siempre">Preguntar aunque su programa esté abierto</option><option value="no">No leerlos</option></select>
+          <span class="hint">Los de iCUE, L-Connect, NZXT CAM, Armoury Crate y otros. Solo se leen, nunca se cambia nada. Elige preguntar si tu fuente o tu concentrador no sale con su programa abierto. Puede que alguno de los dos lea un dato mal de vez en cuando.</span></label>
+          <ul class="hublist" id="hub-list"></ul>
+          <label class="check"><input name="programs" type="checkbox"> Pedir datos a los programas de cada marca</label>
+          <p class="hint">iCUE, L-Connect, Armoury Crate, HWiNFO y AIDA64, si están abiertos. Sin esto no salen el procesador, la placa ni la memoria. HWiNFO y AIDA64 solo dan sus datos si activas su memoria compartida.</p>
+          <ul class="hublist" id="program-list" hidden></ul>
+          <label class="check"><input name="ramTemp" type="checkbox"> Enseñar la temperatura de la memoria RAM</label>
+          <p class="hint">Solo sale si los módulos llevan sensor (casi todos los DDR5 y algunos DDR4) y la da alguno de esos programas.</p>
+          <p class="hint" id="ram-find" role="status" hidden></p>
+          <label class="check"><input name="gear" type="checkbox"> Enseñar la batería de ratón, teclado y cascos</label>
+          <p class="hint">Los Razer y Logitech con adaptador, y los Bluetooth que la dan a Windows. Con Razer Synapse abierto, los Razer solo salen si arriba eliges preguntar.</p>
+          <label>Ventiladores sin sensor<input name="extraFans" type="number" min="0" max="20" step="1" required>
+          <span class="hint">Solo los que no salen en el panel, como los que van directos a la fuente.</span></label>
+          <div class="pair"><b>Procesador</b><label>Aviso (°C)<input name="cpuWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="cpuCrit" type="number" min="30" max="120" step="1" required></label></div>
+          <div class="pair"><b>Gráfica</b><label>Aviso (°C)<input name="gpuWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="gpuCrit" type="number" min="30" max="120" step="1" required></label></div>
+          <div class="pair"><b>Discos SSD</b><label>Aviso (°C)<input name="ssdWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="ssdCrit" type="number" min="30" max="120" step="1" required></label></div>
+          <div class="pair"><b>Placa base</b><label>Aviso (°C)<input name="boardWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="boardCrit" type="number" min="30" max="120" step="1" required></label></div>
+          <div class="pair"><b>Memoria RAM</b><label>Aviso (°C)<input name="ramWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="ramCrit" type="number" min="30" max="120" step="1" required></label></div>
+          <div class="pair"><b>Líquido</b><label>Aviso (°C)<input name="liquidWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="liquidCrit" type="number" min="30" max="120" step="1" required></label></div>
+          <div class="pair"><b>Fuente</b><label>Aviso (°C)<input name="psuWarn" type="number" min="30" max="120" step="1" required></label><label>Peligro (°C)<input name="psuCrit" type="number" min="30" max="120" step="1" required></label></div>
+        </section>
+        <section class="setpage" id="set-ahorro" role="tabpanel" aria-labelledby="tab-ahorro" hidden>
+          <h3>Modos</h3>
+          <p class="setabout">Silencio, Normal y Máximo se eligen en el panel Consumo. Aquí se decide qué cambia cada uno.</p>
+          <h4>Silencio</h4>
+          <label>Silencio al irte
+          <select name="ecoMin"><option value="-1">Nunca</option><option value="5">Tras 5 minutos</option><option value="10">Tras 10 minutos</option><option value="20">Tras 20 minutos</option><option value="30">Tras 30 minutos</option></select>
+          <span class="hint">Se quita al volver. No salta con un vídeo, una llamada, un juego o el procesador trabajando.</span></label>
+          <label class="check"><input name="ecoTurbo" type="checkbox"> Quitar el turbo del procesador</label>
+          <label>Tope del procesador (MHz)<input name="ecoP" type="number" min="0" max="8000" step="50" required>
+          <span class="hint">0 es sin tope. En los que mezclan núcleos, es el de los rápidos.</span></label>
+          <label>Tope de los núcleos eficientes (MHz)<input name="ecoE" type="number" min="0" max="8000" step="50" required>
+          <span class="hint">Solo en los procesadores que los tienen.</span></label>
+          <label>Pantallas a (Hz)<input name="ecoHz" type="number" min="0" max="240" step="1" required>
+          <span class="hint">0 es no tocarlas. Los cambios valen desde la próxima vez que se ponga.</span></label>
+          <label>Tope de la gráfica (%)<input name="quietGpu" type="number" min="40" max="100" step="1" required>
+          <span class="hint">De lo que puede gastar de fábrica. 100 es no tocarla. Solo en las NVIDIA, que además tienen un mínimo.</span></label>
+          <label class="check"><input name="quietGame" type="checkbox"> Seguir en Silencio al jugar</label>
+          <p class="hint">Con un juego abierto solo se limita la gráfica: menos calor y ruido a cambio de algunos FPS. Sin marcar, al abrir un juego vuelve a Normal.</p>
+          <label class="check"><input name="quietFans" type="checkbox"> Bajar los ventiladores de la placa</label>
+          <p class="hint">Con la curva «Silenciosa», que sube al máximo si el procesador se calienta. Los de la gráfica no se tocan.</p>
+          <h4>Máximo</h4>
+          <label>Tope de la gráfica (%)<input name="maxGpu" type="number" min="100" max="150" step="1" required>
+          <span class="hint">100 es lo de fábrica. Por encima da algo más de rendimiento con más calor y ruido, hasta donde deje su fabricante.</span></label>
+          <label class="check"><input name="maxFans" type="checkbox"> Subir los ventiladores de la placa y de la gráfica</label>
+          <p class="hint">Con la curva «Fresca»: más frío y más ruido, también en reposo.</p>
+          <p class="hint">Los ventiladores solo cambian en placas ASUS con Armoury Crate y en gráficas NVIDIA. La bomba no se toca.</p>
+          <p class="hint">Además, el procesador da prioridad a la velocidad y no duerme núcleos.</p>
+        </section>
+        <section class="setpage" id="set-ventiladores" role="tabpanel" aria-labelledby="tab-ventiladores" hidden>
+          <h3>Ventiladores</h3>
+          <p class="setabout">Elige cómo suben con la temperatura. Los que no cambies siguen como venían. En Silencio y Máximo manda el modo, si así está en Modos.</p>
+          <input name="fanCurves" type="hidden">
+          <p class="hint" id="fan-none" hidden></p>
+          <div id="fan-curves"></div>
+          <p class="hint">Los de la placa se piden a Armoury Crate sin cambiar lo que tengas guardado allí, y siguen la temperatura del procesador. Los de una gráfica NVIDIA siguen la suya y con curva no se paran en reposo. A 90 °C van siempre al máximo. La bomba no se toca. Al cerrar Wattrunner vuelven a como estaban.</p>
+        </section>
+        <section class="setpage" id="set-arranque" role="tabpanel" aria-labelledby="tab-arranque" hidden>
+          <h3>Arranque</h3>
+          <p class="setabout">Qué pasa al encender el PC y al abrir Wattrunner.</p>
+          <div>
+          <label class="check"><input id="autostart" type="checkbox" aria-describedby="autostart-hint"> Arrancar con Windows, en segundo plano</label>
+          <p class="hint" id="autostart-hint"></p>
+        </div>
+          <label class="check"><input name="askAdmin" type="checkbox"> Pedir permisos de administrador al abrir</label>
+          <p class="hint">Sin ellos no salen los FPS, la temperatura de algunos discos ni lo que mide Armoury Crate.</p>
+        </section>
+        <section class="setpage" id="set-aspecto" role="tabpanel" aria-labelledby="tab-aspecto" hidden>
+          <h3>Aspecto</h3>
+          <p class="setabout">Cómo se ve Wattrunner.</p>
+          <label>Idioma (Language)
+          <select name="lang"><option value="auto">El de Windows</option><option value="es">Español</option><option value="en">English</option></select>
+          <span class="hint">Si usas el fondo de pantalla, instálalo otra vez para que cambien también sus opciones en Wallpaper Engine.</span></label>
+          <label>Lluvia de fondo
+          <select name="rain"><option value="0">Apagada</option><option value="1">Suave</option><option value="2">Normal</option><option value="3">Intensa</option></select></label>
+          <input name="theme" type="hidden"><input name="themeMain" type="hidden"><input name="themeSecond" type="hidden"><input name="colors" type="hidden">
+          <fieldset class="picks wide"><legend>Tema de color</legend><div id="set-themes"></div><p class="hint">También cambia el fondo de pantalla.</p></fieldset>
+          <p class="hint">Las cajas de la pestaña PC se mueven, se cambian de tamaño y se quitan con el botón de los cuadros, arriba, al lado de Ajustes.</p>
+          <label class="check"><input name="topMost" type="checkbox"> Mantener encima de otras ventanas</label>
+        </section>
+        <section class="setpage" id="set-tiempo" role="tabpanel" aria-labelledby="tab-tiempo" hidden>
+          <h3>El tiempo</h3>
+          <p class="setabout">La temperatura que sale junto a la hora.</p>
+          <label>Ciudad para el tiempo<input name="city" type="text" maxlength="60" autocomplete="off" spellcheck="false">
+          <span class="hint">Si hay varias con ese nombre, añade la provincia o el país: «Toledo, Ohio».</span></label>
+        </section>
+        <section class="setpage" id="set-chats" role="tabpanel" aria-labelledby="tab-chats" hidden>
+          <h3>Chats</h3>
+          <p class="setabout">Qué hacer con los chats cuando no estás. Cuáles salen se elige en Módulos.</p>
+          <label>Tapar los chats solos
+          <select name="coverMin"><option value="-1">Nunca</option><option value="0">Solo al bloquear el PC</option><option value="2">Al bloquear o tras 2 minutos</option><option value="5">Al bloquear o tras 5 minutos</option><option value="10">Al bloquear o tras 10 minutos</option><option value="30">Al bloquear o tras 30 minutos</option></select>
+          <span class="hint">Los minutos cuentan sin ratón, teclado ni mando.</span></label>
+        </section>
+        <section class="setpage" id="set-juegos" role="tabpanel" aria-labelledby="tab-juegos" hidden>
+          <h3>Juegos</h3>
+          <p class="setabout">El diario de partidas, las guías y el lanzador.</p>
+          <label class="check"><input name="gameDiary" type="checkbox"> Guardar un diario de lo que juego</label>
+          <div><label class="check"><input name="gameNews" type="checkbox"> Enseñar los parches y noticias de Steam en la ficha de cada juego</label>
+          <span class="hint">A Steam solo se le envía el número de cada juego. Casi todo está en inglés.</span></div>
+          <label>Carpetas de juegos<input name="gameDirs" type="text" autocomplete="off" spellcheck="false" maxlength="300">
+          <span class="hint">Separadas por comas. Lo que esté dentro de una carpeta con ese nombre cuenta como juego. Los de Steam se detectan solos.</span></label>
+          <fieldset class="rowset" id="ed-guides"><legend>Guías propias</legend><p class="hint">La web que se abre con cada juego. Sin ninguna, se abre una búsqueda.</p><div class="rowlist"></div><button class="btn mini" type="button" data-add="guides">Añadir</button></fieldset>
+          <fieldset class="rowset" id="ed-exes"><legend>Juegos que no salen solos</legend><p class="hint">Busca su ejecutable en tus discos o elige el archivo. Cuentan también en el diario de partidas.</p>
+            <div class="rowlist"></div>
+            <div class="exebtns"><button class="btn mini" type="button" id="exe-scan">Buscar en mis discos</button><button class="btn mini" type="button" id="exe-pick">Elegir archivo…</button></div>
+            <p class="hint" id="exe-say" role="status"></p>
+            <div id="exe-box" hidden><label>Buscar ejecutable<input id="exe-find" type="search" autocomplete="off" spellcheck="false"></label>
+              <div class="choices" id="exe-all" role="group" aria-label="Ejecutables encontrados"></div></div>
+          </fieldset>
+          <label>Buscar programa<input id="launch-find" type="search" autocomplete="off" spellcheck="false">
+          <span class="hint">Los juegos instalados aparecen solos. Desmarca los que no quieras y añade los programas que uses. <b id="launch-count"></b></span></label>
+          <div class="choices" id="launch-all" role="group" aria-label="Qué mostrar en el lanzador"></div>
+        </section>
+        <section class="setpage" id="set-cine" role="tabpanel" aria-labelledby="tab-cine" hidden>
+          <h3>Cine</h3>
+          <p class="setabout">Tu servidor de Jellyfin.</p>
+          <label>Dirección<input name="jellyfinUrl" type="url" autocomplete="off" spellcheck="false">
+          <span class="hint">Por ejemplo, http://servidor.local:8096.</span></label>
+          <div id="cine-join"><button class="btn" id="cine-link-go" type="button">Conectar con Jellyfin</button> <span class="hint" id="cine-link-note" role="status">Te dará un código para aprobarlo en Jellyfin. No hace falta escribir ninguna contraseña.</span></div>
+          <div id="cine-link-wait" hidden><p class="qcode" id="cine-link-code"></p><button class="btn" id="cine-link-web" type="button">Abrir Jellyfin</button></div>
+          <p class="hint" id="cine-link">Conectado. <button class="btn mini" id="cine-out" type="button">Desconectar</button></p>
+          <p class="hint">YouTube no necesita dirección: se activa en Módulos y se entra con tu cuenta dentro de la pestaña.</p>
+        </section>
+        <section class="setpage" id="set-casa" role="tabpanel" aria-labelledby="tab-casa" hidden>
+          <h3>Casa</h3>
+          <p class="setabout">Home Assistant: cámaras, plano y luces.</p>
+          <label>Dirección<input name="haUrl" type="url" autocomplete="off" spellcheck="false"></label>
+          <label>Clave de acceso<input id="ha-token" type="password" autocomplete="off" spellcheck="false">
+          <span class="hint">Se crea en Home Assistant: tu perfil, Seguridad, Tokens de acceso de larga duración. Se guarda cifrada en este PC.</span></label>
+          <div><button class="btn" id="ha-list" type="button">Leer mis dispositivos</button> <span class="hint" id="ha-note" role="status">Escribe antes la dirección y la clave.</span></div>
+          <fieldset class="rowset" id="ed-lights"><legend>Luces</legend><p class="hint">También valen los enchufes. La imagen es opcional: el mismo plano con esa luz encendida.</p><div class="rowlist"></div><button class="btn mini" type="button" data-add="lights">Añadir</button></fieldset>
+          <fieldset class="rowset" id="ed-cameras"><legend>Cámaras</legend><div class="rowlist"></div><button class="btn mini" type="button" data-add="cameras">Añadir</button></fieldset>
+          <label>Termómetro<input name="haTemp" type="text" autocomplete="off" spellcheck="false" list="dl-temps" placeholder="sensor.salon_temperatura"></label>
+          <label>Imagen del plano<input name="planImg" type="text" autocomplete="off" spellcheck="false" placeholder="/local/plano.png">
+          <span class="hint">Un archivo de la carpeta www de Home Assistant. Sin plano, las luces salen en una lista. Para colocarlas, usa Colocar luces en la pestaña Casa.</span></label>
+          <label class="check"><input name="haReport" type="checkbox"> Enviar consumo y temperaturas de este PC</label>
+          <label>Nombre de este PC en Home Assistant<input name="deviceName" type="text" autocomplete="off" spellcheck="false" maxlength="40"></label>
+          <datalist id="dl-lights"></datalist><datalist id="dl-cameras"></datalist><datalist id="dl-temps"></datalist>
+        </section>
+        <section class="setpage" id="set-servidor" role="tabpanel" aria-labelledby="tab-servidor" hidden>
+          <h3>Servidor</h3>
+          <p class="setabout">Los datos de tu servidor, a través de Pulse.</p>
+          <label>Dirección<input name="pulseUrl" type="url" autocomplete="off" spellcheck="false"></label>
+          <label>Clave de solo lectura<input id="pulse-token" type="password" autocomplete="off" spellcheck="false">
+          <span class="hint">Se crea en los ajustes de Pulse, en API Access, solo con el permiso monitoring:read.</span></label>
+          <label>Web de Proxmox<input name="serverUrl" type="url" autocomplete="off" spellcheck="false">
+          <span class="hint">Para el botón que la abre.</span></label>
+          <fieldset class="rowset" id="ed-services"><legend>Servicios</legend><p class="hint">El nombre tal como sale en Proxmox y, si quieres, otro para mostrar y su web. Sus iconos: archivos PNG con ese nombre en la carpeta «logos» de los datos.</p><div class="rowlist"></div><button class="btn mini" type="button" data-add="services">Añadir</button></fieldset>
+          <fieldset class="rowset" id="ed-mounts"><legend>Nombres de los discos</legend><p class="hint">La carpeta donde está montado cada disco, por ejemplo /mnt/disco1.</p><div class="rowlist"></div><button class="btn mini" type="button" data-add="mounts">Añadir</button></fieldset>
+          <label>Carpeta que junta varios discos<input name="serverPool" type="text" autocomplete="off" spellcheck="false" placeholder="/mnt/almacen">
+          <span class="hint">Opcional. Si usas mergerfs o algo parecido.</span></label>
+        </section>
+        <section class="setpage" id="set-internet" role="tabpanel" aria-labelledby="tab-internet" hidden>
+          <h3>Internet</h3>
+          <p class="setabout">Cómo se mide la conexión y, si usas AdGuard Home, los anuncios que bloquea.</p>
+          <label>Medir la respuesta con<input name="pingTo" type="text" autocomplete="off" spellcheck="false" maxlength="100">
+          <span class="hint">Una dirección que conteste siempre. 1.1.1.1 es de Cloudflare.</span></label>
+          <label class="check"><input name="speedtestOk" type="checkbox"> Medir con Speedtest y aceptar su licencia</label>
+          <p class="hint">Hace falta speedtest.exe, la versión de línea de comandos de speedtest.net, junto a Wattrunner.exe. Su licencia es de uso personal y envía tu dirección IP a Ookla. Sin él se mide con Cloudflare.</p>
+          <label>Dirección de AdGuard Home<input name="adguardUrl" type="url" autocomplete="off" spellcheck="false"></label>
+          <label>Usuario<input id="ag-user" type="text" autocomplete="off" spellcheck="false"></label>
+          <label>Contraseña<input id="ag-pass" type="password" autocomplete="off" spellcheck="false">
+          <span class="hint">Los mismos con los que entras en AdGuard. Se guardan cifrados en este PC y solo se usan para leer.</span></label>
+        </section>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="setdirty" id="set-dirty" role="status" hidden>Cambios sin guardar</span>
+      <button class="btn" id="set-cancel" type="button">Cancelar</button>
+      <button class="btn main" value="save">Guardar ajustes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="panel settings off" id="off" aria-labelledby="h-off" aria-describedby="off-text">
+  <h2 id="h-off"></h2>
+  <p id="off-text" role="status"></p>
+  <div class="actions"><button class="btn" id="off-no" type="button">Cancelar</button><button class="btn main" id="off-yes" type="button"></button></div>
+</dialog>
+
+<dialog class="panel settings cal" id="cal" aria-labelledby="h-cal">
+  <div class="head"><h2 id="h-cal">Gasto de luz <span lang="ja" aria-hidden="true">電気代</span></h2>
+    <div class="calnav"><button class="btn mini" id="cal-prev" type="button" aria-label="Mes anterior">‹</button><b id="cal-name" role="status"></b><button class="btn mini" id="cal-next" type="button" aria-label="Mes siguiente">›</button></div></div>
+  <div class="calweek" id="cal-week" aria-hidden="true"></div>
+  <div class="caldays" id="cal-days" role="list"></div>
+  <dl class="cost" id="cal-sum"></dl>
+  <div class="actions"><p class="note">Solo cuenta el tiempo con Wattrunner abierto. Los monitores entran si los sumas en Ajustes, Consumo.</p><button class="btn" id="cal-close" type="button">Cerrar</button></div>
+</dialog>
+
+<dialog class="panel settings gcard" id="gcard" aria-labelledby="gcard-name">
+  <div class="gcardtop"><div class="thumb large"></div>
+    <div><h2 id="gcard-name"></h2><p class="note" id="gcard-when"></p>
+      <div id="gcard-news"><h3 id="gcard-last"></h3><ul class="gsay" id="gcard-say"></ul></div></div></div>
+  <dl class="cost" id="gcard-facts"></dl>
+  <div id="gcard-news-box" hidden><h3 id="gcard-news-t"></h3><ul class="gnews" id="gcard-news-list"></ul></div>
+  <div id="gcard-diary">
+    <div class="head"><h3 id="gcard-chart"></h3><div class="seg" id="gcard-kind" role="group" aria-label="Qué ver de este juego"><button type="button" data-v="fps" aria-pressed="true">FPS</button><button type="button" data-v="temp" aria-pressed="false">Grados</button></div></div>
+    <div class="gplot"><div class="bars" id="gcard-bars"></div><p class="barsempty" id="gcard-empty" hidden></p></div>
+  </div>
+  <p class="empty" id="gcard-none">Este juego aún no está en el diario. Se apuntará solo la próxima vez que lo abras.</p>
+  <div class="actions"><button class="btn" id="gcard-only" type="button"></button><button class="btn" id="gcard-guide" type="button">Guía</button><button class="btn" id="gcard-close" type="button">Cerrar</button><button class="btn main" id="gcard-run" type="button">Jugar</button></div>
+</dialog>
+
+<dialog class="panel settings start" id="start" aria-labelledby="h-start">
+  <form id="start-form">
+    <div class="head"><h2 id="h-start">Bienvenido a Wattrunner</h2><p class="note" id="start-step" role="status"></p></div>
+    <div class="startbody">
+      <div class="startpages">
+        <section class="startpage"><h3>Qué quieres ver</h3>
+          <label>Idioma (Language)<select data-s="lang"><option value="auto">El de Windows</option><option value="es">Español</option><option value="en">English</option></select></label>
+          <label class="check"><input data-s="tabs:juegos" type="checkbox"> Juegos: diario de partidas, FPS y lanzador</label>
+          <label class="check"><input data-s="tabs:red" type="checkbox"> Internet: conexión, prueba de velocidad y quién usa la red</label>
+          <label class="check"><input data-s="media" type="checkbox"> Panel de música y volumen</label>
+          <label class="check"><input data-s="chats:wa" type="checkbox"> WhatsApp</label>
+          <label class="check"><input data-s="chats:tg" type="checkbox"> Telegram</label>
+          <label class="check"><input data-s="chats:cl" type="checkbox"> Claude</label>
+          <label class="check"><input data-s="powerButtons" type="checkbox"> Botones de apagar y reiniciar</label>
+          <p class="hint">Cine, Casa y Servidor salen cuando conectes Jellyfin, Home Assistant o Proxmox en Ajustes.</p></section>
+        <section class="startpage" hidden><h3>Tu fuente de alimentación</h3>
+          <p id="start-psu"></p><p class="hint" id="start-measured" hidden></p>
+          <label><span id="start-psu-name"></span><input data-s="psuWatts" type="number" min="30" max="2500" step="1" required></label>
+          <label id="start-tier">Certificación de la fuente<select data-s="psuTier"><option value="white">80 Plus</option><option value="bronze">80 Plus Bronze</option><option value="silver">80 Plus Silver</option><option value="gold">80 Plus Gold</option><option value="platinum">80 Plus Platinum</option><option value="titanium">80 Plus Titanium</option></select></label></section>
+        <section class="startpage" hidden><h3>Lo que pagas de luz</h3>
+          <p>Con esto sale lo que cuesta el PC cada día y cada mes. Está en tu factura.</p>
+          <label class="check"><input name="startPrice" value="fijo" type="radio"> Un solo precio</label>
+          <div class="startfixed" id="start-fixed"><label>Precio por kWh<input data-s="price" type="number" min="0" max="1000" step="any" required></label><label>Moneda<input data-s="currency" type="text" maxlength="4" required></label></div>
+          <label class="check" id="start-spain"><input name="startPrice" value="pvpc" type="radio"> Regulada de España (PVPC), por horas</label>
+          <label class="check"><input name="startPrice" value="otra" type="radio"> Por tramos o por horas: lo pongo luego en Ajustes, Tarifa de la luz</label></section>
+        <section class="startpage" hidden><h3>Tu ciudad</h3>
+          <p>Para ver el tiempo junto a la hora. Si no quieres, déjalo vacío.</p>
+          <label>Ciudad para el tiempo<input data-s="city" type="text" maxlength="60" autocomplete="off" spellcheck="false"></label>
+          <p class="hint">Si hay varias con ese nombre, añade la provincia o el país: «Toledo, Ohio».</p></section>
+        <section class="startpage" hidden><h3>Los colores</h3>
+          <div id="start-themes"></div>
+          <p class="hint">Las cajas también se pueden mover y quitar, con el botón de los cuadros que hay al lado de Ajustes.</p></section>
+      </div>
+      <div class="mini" id="mini" role="img" aria-label="Ejemplo de cómo queda">
+        <div class="minitop"><b>WATT<i>RUNNER</i></b><span data-m="wx">21°</span><span class="minitabs"><u>PC</u><u data-m="juegos">Juegos</u><u data-m="red">Internet</u></span><span data-m="off">⏻</span></div>
+        <div class="minigrid"><div><p class="p1"><small>Consumo</small><strong>243 W</strong><i></i></p><p data-m="media"><small>Sonido</small></p></div>
+          <div><p class="p2"><small>Historial</small><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path class="v" d="M0 20 15 16 25 18 40 9 55 12 70 5 85 8 100 4"/><path class="g" d="M0 26 20 23 40 18 60 19 80 14 100 13"/><path class="c" d="M0 27 20 26 40 24 60 25 80 23 100 24"/></svg></p><div class="minipair"><p class="p3"><small>Procesador</small><strong>34 %</strong></p><p class="p4"><small>Gráfica</small><strong>71 %</strong></p></div></div>
+          <div><p><small>Programas</small></p><p data-m="chats"><small>Chats</small></p></div></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" id="start-skip" type="button">Saltar</button><button class="btn" id="start-back" type="button" hidden>Atrás</button><button class="btn main" id="start-next">Siguiente</button></div>
+  </form>
+</dialog>
+
+<section class="rest" id="rest" aria-label="Fondo en reposo" hidden><div>
+  <time id="rest-clock"></time>
+  <p id="rest-date"></p>
+  <div class="restwx" id="rest-wx" hidden><span id="rest-wxi"></span><b id="rest-t"></b><div><p id="rest-text"></p><p class="note" id="rest-rain"></p></div></div>
+  <div class="restsong" id="rest-song" hidden><div class="art" id="rest-art" hidden></div><div><b id="rest-title"></b><p class="note" id="rest-by"></p></div></div>
+  <p class="restalert" id="rest-alert" role="status" hidden></p>
+</div></section>
+
+<div class="tip" id="tip" role="status" hidden></div>
+<script src="fallos.js"></script>
+<script src="en.js"></script>
+<script src="textos.js"></script>
+<script src="lluvia.js"></script>
+<script src="temas.js"></script>
+<script src="grafico.js"></script>
+<script src="casa.js"></script>
+<script src="servidor.js"></script>
+<script src="red.js"></script>
+<script src="lanzador.js"></script>
+<script src="reposo.js"></script>
+<script src="juegos.js"></script>
+<script src="cine.js"></script>
+<script src="sonido.js"></script>
+<script src="mando.js"></script>
+<script src="apagar.js"></script>
+<script src="luz.js"></script>
+<script src="tiempo.js"></script>
+<script src="energia.js"></script>
+<script src="paneles.js"></script>
+<script src="inicio.js"></script>
+<script src="ajustes.js"></script>
+<script src="curvas.js"></script>
+<script src="avisos.js"></script>
+<script src="chats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Lo que genera la compilacion y los datos personales
+/app/
+/publicado/
+/src/Version.g.cs
+data/
+clave.js
+clave.txt
+*.dat
+*.log
+*.reg
+*.lnk
+datos.txt
+privado.txt
+.env*
+*.pem
+*.pfx
+*.key
+config.json
+energia.json
+costes.json
+partidas.json
+programas.txt
+*.copia
+*.danado
+# Lo que dejan el compilador y los editores
+*.pdb
+.vs/
+.claude/
+# Speedtest: su licencia no deja repartirlo
+speedtest.exe
