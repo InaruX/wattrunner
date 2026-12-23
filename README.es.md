@@ -192,6 +192,10 @@ El programa queda en `app\`.
 - [Cambios](CAMBIOS.md) de cada versión.
 - [Créditos](CREDITOS.md): servicios y proyectos en los que se apoya. Todo el código es propio: no lleva bibliotecas de otros.
 
+## Hecho con IA
+
+Wattrunner se ha creado con inteligencia artificial: [Claude](https://claude.com/claude-code), de Anthropic, a partir de las ideas, las decisiones y las pruebas de su autor.
+
 ## Licencia
 
 Copyright © 2026 Wattrunner. Se reparte con la [GPL-3.0](LICENSE): puedes usarlo, cambiarlo y compartirlo, y si repartes una versión tuya tienes que dar también su código con esta misma licencia. Va sin ninguna garantía.

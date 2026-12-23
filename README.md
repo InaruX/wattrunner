@@ -192,6 +192,10 @@ The program ends up in `app\`. File names, comments and build messages are in Sp
 - [Changelog](CAMBIOS.md) (in Spanish).
 - [Credits](CREDITOS.md) (in Spanish): services and projects it relies on. All of the code is its own: no third-party libraries are included.
 
+## Made with AI
+
+Wattrunner was created with artificial intelligence: [Claude](https://claude.com/claude-code), by Anthropic, based on the ideas, decisions and testing of its author.
+
 ## License
 
 Copyright © 2026 Wattrunner. Released under the [GPL-3.0](LICENSE): you may use, change and share it, and if you distribute your own version you must also provide its source code under the same license. It comes with no warranty.

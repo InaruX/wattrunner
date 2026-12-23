@@ -4,6 +4,8 @@ Todo lo que lleva Wattrunner es código propio y se reparte con la licencia GPL-
 
 Para funcionar usa lo que ya está en el PC y no se reparte con él: Windows, .NET Framework, el navegador integrado de Microsoft (WebView2) y el controlador de la gráfica.
 
+Se ha creado con inteligencia artificial: Claude, de Anthropic, a partir de las ideas, las decisiones y las pruebas de su autor.
+
 ## Cómo hablan los aparatos
 
 Lo que hay que preguntar a cada concentrador, ratón o refrigeración lo han averiguado otros proyectos. Se han usado esos datos, no su código:

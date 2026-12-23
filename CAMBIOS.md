@@ -8,6 +8,12 @@ Cada versión tiene tres números: grande.mediano.pequeño.
 
 Mientras empiece por 0, es una versión de prueba.
 
+## 0.16.3
+
+El programa no cambia.
+
+- El README y los créditos dicen que Wattrunner se ha creado con inteligencia artificial.
+
 ## 0.16.2
 
 El programa funciona igual.
