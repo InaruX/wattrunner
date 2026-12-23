@@ -29,8 +29,9 @@ namespace Wattrunner
             AutoScaleMode = AutoScaleMode.None;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition = FormStartPosition.CenterScreen;
-            float k; using (var g = CreateGraphics()) k = g.DpiX / 96f;
-            var wa = Screen.PrimaryScreen.WorkingArea;
+            // Con la escala de la pantalla y no con CreateGraphics: ese crea ya la ventana, y Windows la centraría con el tamaño de fábrica
+            float k; using (var g = Graphics.FromHwnd(IntPtr.Zero)) k = g.DpiX / 96f;
+            var wa = Screen.FromPoint(Cursor.Position).WorkingArea;      // la misma pantalla en la que se centra
             ClientSize = new Size(Math.Min((int)(1560 * k), wa.Width - 40), Math.Min((int)(960 * k), wa.Height - 60));
             MinimumSize = new Size((int)(760 * k), (int)(520 * k));
             if (solo) { MinimumSize = new Size((int)(640 * k), (int)(460 * k)); ClientSize = new Size(Math.Min((int)(900 * k), wa.Width - 40), Math.Min((int)(700 * k), wa.Height - 60)); }

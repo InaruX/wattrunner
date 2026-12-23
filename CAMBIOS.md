@@ -8,6 +8,13 @@ Cada versión tiene tres números: grande.mediano.pequeño.
 
 Mientras empiece por 0, es una versión de prueba.
 
+## 0.16.4
+
+Dos arreglos que salieron al probarlo en un Windows recién instalado.
+
+- La ventana se abre centrada. Antes, en pantallas pequeñas, una parte quedaba fuera.
+- Si el PC no da los datos de sus módulos de memoria, sale la que ve Windows en vez de «0 GB RAM-0».
+
 ## 0.16.3
 
 El programa no cambia.

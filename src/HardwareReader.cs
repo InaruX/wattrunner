@@ -121,7 +121,9 @@ namespace Wattrunner
                     mhz = Convert.ToInt32(m["ConfiguredClockSpeed"] ?? 0); type = Convert.ToInt32(m["SMBIOSMemoryType"] ?? 0);
                 }
                 if (n > 0) RamSticks = n; RamParts = string.Join(", ", parts.Distinct());
-                RamText = string.Format("{0:0} GB {1}-{2}", gb, type == 34 ? "DDR5" : type == 26 ? "DDR4" : "RAM", mhz);
+                // Hay PC que no dicen nada de sus módulos: entonces, la memoria que ve Windows, y sin velocidad
+                if (gb < 0.5) foreach (var c in Wmi(@"root\cimv2", "SELECT TotalPhysicalMemory FROM Win32_ComputerSystem")) gb = Math.Ceiling(Convert.ToDouble(c["TotalPhysicalMemory"] ?? 0) / 1073741824.0);
+                RamText = gb < 0.5 ? "" : string.Format("{0:0} GB {1}", gb, type == 34 ? "DDR5" : type == 26 ? "DDR4" : "RAM") + (mhz > 0 ? "-" + mhz : "");
                 foreach (var c in Wmi(@"root\cimv2", "SELECT MaxClockSpeed FROM Win32_Processor")) BaseMHz = Convert.ToInt32(c["MaxClockSpeed"]);
             }
             catch (Exception ex) { Log.Write("WMI: memoria y CPU", ex); }
