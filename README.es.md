@@ -1,3 +1,5 @@
+![Wattrunner: lo que gasta tu PC, en vatios y en euros. Panel para Windows y fondo de Wallpaper Engine](docs/portada.png)
+
 # WATTRUNNER
 
 [English](README.md) · **Español**

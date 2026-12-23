@@ -1,3 +1,5 @@
+![Wattrunner: what your PC draws, costs and does. Windows dashboard and Wallpaper Engine wallpaper](docs/en/cover.png)
+
 # WATTRUNNER
 
 **English** · [Español](README.es.md)
